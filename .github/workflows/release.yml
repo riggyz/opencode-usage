@@ -59,12 +59,12 @@ jobs:
           fi
           branch="release/$TAG"
           git switch -c "$branch"
-          git add package.json bun.lock dist/gui-experimental.cjs
+          git add package.json bun.lock gui
           git commit -m "chore(release): $TAG"
           git push origin "$branch"
           gh pr create --base main --head "$branch" \
             --title "chore(release): $TAG" \
-            --body "Bumps the plugin to \`$TAG\` and includes its rebuilt GUI bundle.
+            --body "Bumps the plugin to \`$TAG\` and includes its rebuilt GUI plugin.
 
           Merging this pull request with its release title tags the merged commit and creates the GitHub Release after validation. GitHub installs need no install-time build.
 

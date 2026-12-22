@@ -48,7 +48,7 @@ jobs:
           bun install --frozen-lockfile
           bun run check
           bun run build:gui
-          git diff --exit-code -- dist/gui-experimental.cjs
+          git diff --exit-code -- gui
           bun audit --audit-level=high
       - name: Create tag and GitHub release
         if: steps.version.outputs.release == 'true'

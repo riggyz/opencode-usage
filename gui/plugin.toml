@@ -1,0 +1,8 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "riggyz-usage"
+name = "Usage"
+version = "0.1.1"
+contract = "1.22"
+entry = "init.js"
+description = "Account quota wheels and reset countdowns for OpenCode V2 desktop"
+capabilities = ["server-rpc"]

@@ -1,6 +1,6 @@
 # OpenCode Usage
 
-A small account-usage indicator for **OpenCode V2 desktop**, targeting its experimental GUI API in **2.2.4**.
+A small account-usage indicator for **OpenCode V2 desktop**, targeting its experimental GUI plugin contract **1.22** (`@opencode/plugin` **2.6.7**).
 
 ## Install from GitHub
 
@@ -8,9 +8,9 @@ A small account-usage indicator for **OpenCode V2 desktop**, targeting its exper
 opencode plugin add github:riggyz/opencode-usage
 ```
 
-The repository includes the prebuilt desktop bundle: no clone or install-time build is needed. Pin a published release with `github:riggyz/opencode-usage#<release-tag>`. The original `v0.1.0` tag predates the Git-install fix; use the unpinned command above until a fixed release is published.
+The repository includes the prebuilt desktop plugin folder (`gui/`): no clone or install-time build is needed. Pin a published release with `github:riggyz/opencode-usage#<release-tag>`. The original `v0.1.0` tag predates the Git-install fix; use the unpinned command above until a fixed release is published.
 
-The development build command is named `build:gui` deliberately: npm treats a script named `build` as a Git dependency preparation trigger, even when install scripts are disabled. Keeping the committed bundle and avoiding preparation hooks lets OpenCode install directly from GitHub.
+The development build command is named `build:gui` deliberately: npm treats a script named `build` as a Git dependency preparation trigger, even when install scripts are disabled. Keeping the committed plugin folder and avoiding preparation hooks lets OpenCode install directly from GitHub.
 
 ```sh
 opencode plugin check
@@ -18,21 +18,21 @@ opencode plugin update github:riggyz/opencode-usage
 opencode plugin remove github:riggyz/opencode-usage
 ```
 
-Sign in/select the quota accounts separately as described below; installing the plugin never signs into your accounts automatically. `private: true` in the package manifest prevents npm publishing, not GitHub installation.
+On first launch, OpenCode Desktop asks you to enable the GUI plugin and lists its only capability, `server-rpc` (reading the server half's usage snapshot). Approval is tied to the folder's file hashes, so each update asks again. Sign in/select the quota accounts separately as described below; installing the plugin never signs into your accounts automatically. `private: true` in the package manifest prevents npm publishing, not GitHub installation.
 
 ## UI
 
 - A subtle monochrome split ring, left of the native session-context toggle.
 - Claude occupies the top half; Codex the bottom. Each half can show a 5-hour outer track and a 7-day inner track. Only reported windows are drawn.
 - If Codex reports a weekly limit but no 5-hour limit, its weekly arc fills the combined thickness of both tracks.
-- Hover or focus the ring for provider, window, percentage used and reset countdown details. Click to refresh. An amber warning marker identifies stale/offline observations without a permanent text label.
-- Available reset credits appear as one small muted chip per provider on the right inside the ring's native tooltip. Each chip shows the total count and nearest expiration countdown inline: `3 resets · 18d 6h`. Hover or focus for the type/scope breakdown and individual expiration countdowns; if only a summary is available, it shows the earliest reported expiration. Usage countdowns are plain right-aligned text without unit subcolumns. No email addresses, connection IDs or account names appear in the details.
-- Data is global across chats/projects, with one poller per desktop window. Last observations persist across plugin reloads; restoring data never makes it appear newly fetched.
+- Hover or focus the ring for provider, window, percentage used and reset countdown details in the native rich tooltip. Click to refresh. An amber warning marker identifies stale/offline observations without a permanent text label.
+- Available reset credits appear as one small muted chip per provider on the right inside the ring's native tooltip. Each chip shows the total count and nearest expiration countdown inline: `3 resets · 18d 6h`. Hover or focus for the type/scope breakdown and individual expiration countdowns (a plain-text native tooltip); if only a summary is available, it shows the earliest reported expiration. Usage countdowns are plain right-aligned text without unit subcolumns. No email addresses, connection IDs or account names appear in the details.
+- Data is global across chats/projects, with one poller per desktop window. Last observations persist across plugin hot reloads (`Store.Memory`) and on the server in global plugin KV; restoring data never makes it appear newly fetched.
 - Unknown is not 0%. Stale/offline state is marked without flashing or changing provider colors.
 
 ## Develop
 
-Requires Bun **1.3.14+** and OpenCode V2 **2.2.4**.
+Requires Bun **1.3.14+** and OpenCode V2 **2.6.7+**.
 
 ```sh
 bun install --frozen-lockfile
@@ -40,12 +40,14 @@ bun run check
 bun run build:gui
 ```
 
-`bun run dev` watches the GUI bundle. **Commit `dist/gui-experimental.cjs` with source changes**, as in `opencode-pets`, so GitHub installations work without build hooks. CI rejects a stale bundle and checks formatting, types, mocked tests and high/critical dependency advisories. See `SECURITY.md` for known moderate SDK findings.
+The desktop GUI is a Psychoscript plugin folder: `gui/plugin.toml` plus `gui/init.js`. Source lives in `src/gui/init.ts` and is type-checked against the host's declarations (`src/gui/tsconfig.json` extends `@opencode/plugin/gui-experimental/tsconfig.json`). `bun run build:gui` bundles it with esbuild into one ES2021 CommonJS file, keeping `@opencode/*` external as the GUI docs recommend, and writes the manifest version from `package.json`. Shared presentation code (`src/presentation.ts`, `src/format.ts`, `src/usage-state.ts`) stays zod-free so the bundle carries no schema library.
+
+`bun run dev` rebuilds on change; run OpenCode Desktop with `--plugin-hot` to reload in place, or `opencode-desktop --plugin-dir ./gui` to load the folder for one launch. **Commit `gui/` with source changes** so GitHub installations work without build hooks. CI rejects a stale plugin folder and checks formatting, types, mocked tests and high/critical dependency advisories. See `SECURITY.md` for known inherited SDK findings.
 
 ## Releases
 
 1. On `main`, run the **Release** workflow and choose `patch`, `minor` or `major`.
-2. It validates the project, bumps the version, rebuilds the committed bundle and opens a `chore(release): vX.Y.Z` pull request.
+2. It validates the project, bumps the version, rebuilds the committed `gui/` folder and opens a `chore(release): vX.Y.Z` pull request.
 3. **Squash-merge using that exact release title** (or rebase-merge the release commit). **Publish release** revalidates the merged commit, tags it and creates the GitHub Release with installation instructions.
 
 The initial `v0.1.0` uses the same release-commit convention. Publish can be rerun on that commit with **Run workflow** after a transient failure; existing releases are skipped and existing tags never move. GitHub Actions must be allowed to create pull requests in the repository's Actions workflow-permission settings. `npm version patch --no-git-tag-version` also runs the local validation/build hooks when preparing a release manually.
@@ -66,7 +68,7 @@ Build first. Add the checkout directory to global `~/.config/opencode/opencode.j
 }
 ```
 
-OpenCode watches config; local GUI rebuilds reload automatically. Use `/reload` if needed, not a background-service restart. The widget shows the desktop's own global monitoring accounts, not the selected remote session's accounts.
+OpenCode watches config. Use **Settings › Extensions › Plugins › Reload** (or `--plugin-hot`) after a GUI rebuild, not a background-service restart. Desktop no longer loads legacy Electron `.cjs` GUI bundles; this package's `./gui-experimental` export points at `gui/plugin.toml`. The widget shows the desktop's own global monitoring accounts, not the selected remote session's accounts.
 
 ## How usage is obtained
 

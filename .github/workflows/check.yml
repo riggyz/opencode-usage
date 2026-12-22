@@ -20,7 +20,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run build:gui
-      - name: Verify committed GUI bundle
-        run: git diff --exit-code -- dist/gui-experimental.cjs
-      # Moderate inherited SDK advisories are documented in SECURITY.md.
+      - name: Verify committed GUI plugin
+        run: git diff --exit-code -- gui
+      # Inherited SDK advisories are documented in SECURITY.md.
       - run: bun audit --audit-level=high
