@@ -15,38 +15,39 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./gui-experimental": "./dist/gui-experimental.cjs",
+    "./gui-experimental": "./gui/plugin.toml",
     "./rpc": "./src/rpc.ts"
   },
   "files": [
     "src",
-    "dist",
+    "gui",
     "scripts",
     "README.md"
   ],
   "scripts": {
-    "build:gui": "vite build",
-    "dev": "vite build --watch",
-    "typecheck": "tsc --noEmit",
+    "build:gui": "bun scripts/build-gui.ts",
+    "dev": "bun --watch scripts/build-gui.ts",
+    "typecheck": "tsc --noEmit && tsc -p src/gui",
     "test": "bun test",
     "format": "prettier --write .",
-    "check": "prettier --check . && tsc --noEmit && bun test",
+    "check": "prettier --check . && bun run typecheck && bun test",
     "audit": "bun audit",
     "preversion": "bun run check",
-    "version": "bun run build:gui && git add dist/gui-experimental.cjs",
+    "version": "bun run build:gui && git add gui/init.js gui/plugin.toml",
     "claude-statusline": "bun scripts/claude-statusline.ts"
   },
   "dependencies": {
-    "@opencode/plugin": "2.2.4",
+    "@opencode/plugin": "2.6.7",
     "zod": "^4.3.6"
   },
   "devDependencies": {
     "@types/bun": "^1.3.0",
+    "esbuild": "0.28.2",
     "prettier": "^3.6.2",
-    "solid-js": "1.9.17",
-    "typescript": "^5.9.3",
-    "vite": "7.3.7",
-    "vite-plugin-solid": "2.11.10"
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   },
   "prettier": {
     "semi": false,

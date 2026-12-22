@@ -25,12 +25,13 @@ export function weeklyTrack(quota: ProviderSnapshot | undefined) {
   return expanded ? { radius: 6.375, strokeWidth: 4.75 } : { radius: 4.75, strokeWidth: 1.5 }
 }
 
-export function halfRingPath(provider: ProviderSnapshot["provider"], radius: number): string {
+/** Clockwise half ring in a 20×20 box: Claude left→right over the top, Codex right→left under the bottom. */
+export function halfRingPath(provider: ProviderSnapshot["provider"], radius: number, fraction = 1): string {
   const gap = 1.1
-  const x = Math.sqrt(radius * radius - gap * gap)
-  const left = (10 - x).toFixed(3)
-  const right = (10 + x).toFixed(3)
-  const y = provider === "claude" ? 10 - gap : 10 + gap
-  const [start, end] = provider === "claude" ? [left, right] : [right, left]
-  return `M ${start} ${y} A ${radius} ${radius} 0 0 1 ${end} ${y}`
+  const offset = Math.asin(gap / radius)
+  const start = provider === "claude" ? offset - Math.PI : offset
+  const end = start + (Math.PI - 2 * offset) * Math.min(1, Math.max(0, fraction))
+  const point = (angle: number) =>
+    `${Number((10 + radius * Math.cos(angle)).toFixed(3))} ${Number((10 + radius * Math.sin(angle)).toFixed(3))}`
+  return `M ${point(start)} A ${radius} ${radius} 0 0 1 ${point(end)}`
 }

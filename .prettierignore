@@ -1,4 +1,5 @@
 dist/
+gui/init.js
 bun.lock
 coverage/
 .cache/

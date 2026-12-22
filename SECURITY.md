@@ -15,11 +15,12 @@ Report problems privately to the repository owner. Do not include live secrets i
 
 ## Dependency advisories
 
-Checked October 30, 2026. The pinned `@opencode/plugin@2.2.4` dependency inherits two moderate findings:
+Checked December 22, 2026 against `@opencode/plugin@2.6.7`. All findings are inherited through the SDK's `@opencode/util` (npm/arborist tooling). When OpenCode loads the server plugin it resolves `@opencode/plugin` imports to the host's own runtime modules, and the desktop GUI bundle externalizes `@opencode/*`, so the plugin never executes this installed copy. That is not a claim that the SDK is unaffected.
 
-| Dependency  | Advisory                                                                                      | Reason retained                                        |
-| ----------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `minimatch` | https://github.com/advisories/GHSA-g3hv-75wg-m249 — globparts amplification denial of service | Patched major 11 is outside the SDK's major-10 ranges. |
-| `glob`      | https://github.com/advisories/GHSA-3g3m-2fjr-6pw4 — cancellation bypass during traversal      | Patched major 14 is outside the SDK's pinned major 13. |
+| Dependency                    | Severity | Status                                                                                                                                                             |
+| ----------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ws` 8.22                     | high     | Fixed: a same-major `overrides` entry (`^8.23.0`) stays inside `@effect/platform-node-shared`'s `^8.22.0` range.                                                   |
+| `tar` 7.x                     | high     | Open: 22 advisories (for example https://github.com/advisories/GHSA-343g-5v7x-x325); every fix is in major 8, outside `node-gyp`'s and `pacote`'s `^7` ranges.     |
+| `glob`, `minimatch`, `semver` | moderate | Open: for example https://github.com/advisories/GHSA-3g3m-2fjr-6pw4 and https://github.com/advisories/GHSA-g3hv-75wg-m249; patched releases fall outside SDK pins. |
 
-The plugin does not call those filesystem/glob APIs itself. That is not a claim that the SDK is unaffected. Avoid untested major overrides; recheck when adopting a compatible SDK update. `bun audit` reports all findings; CI gates high/critical findings without suppressing these advisories.
+Avoid untested major overrides; recheck when adopting a compatible SDK update. `bun audit` reports all findings. CI gates high/critical findings without suppressing them, so the audit step fails until upstream moves `tar` to major 8.

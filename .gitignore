@@ -1,6 +1,5 @@
 node_modules/
-dist/*
-!dist/gui-experimental.cjs
+dist/
 coverage/
 .cache/
 .DS_Store

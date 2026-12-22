@@ -50,6 +50,15 @@ test("split paths place Claude above and Codex below the center with a visible g
   }
 })
 
+test("progress arcs end at the matching fraction of each half ring", () => {
+  expect(halfRingPath("claude", 8)).toBe("M 2.076 8.9 A 8 8 0 0 1 17.924 8.9")
+  expect(halfRingPath("codex", 8)).toBe("M 17.924 11.1 A 8 8 0 0 1 2.076 11.1")
+  // Halfway along either half ring is its top or bottom center.
+  expect(halfRingPath("claude", 8, 0.5)).toEndWith(" 10 2")
+  expect(halfRingPath("codex", 8, 0.5)).toEndWith(" 10 18")
+  expect(halfRingPath("claude", 8, 2)).toBe(halfRingPath("claude", 8))
+})
+
 test("reset-credit tooltip shows a count and earliest expiry only when credits exist", () => {
   expect(resetCreditsLabel(undefined, 0)).toBeUndefined()
   expect(resetCreditsLabel({ available: 0, expiresAt: null }, 0)).toBeUndefined()
@@ -65,7 +74,7 @@ test("reset-credit tooltip shows a count and earliest expiry only when credits e
 })
 
 test("toolbar/tooltip code contains no account labels, absolute timestamps or usage instructions", async () => {
-  const gui = await readFile(new URL("../src/gui.tsx", import.meta.url), "utf8")
+  const gui = await readFile(new URL("../src/gui/init.ts", import.meta.url), "utf8")
   expect(gui).not.toContain("accountLabel")
   expect(gui).not.toContain("toLocaleString")
   expect(gui).not.toContain("Outer ring")
